@@ -73,7 +73,7 @@ impl State {
         }
         if !self.linked && !matches!(job, Job::LinkStart | Job::LinkPoll(_)) {
             return vec![match job {
-                Job::Account => Event::Account(Err(Fault::NotLinked)),
+                Job::Account | Job::SignIn => Event::Account(Err(Fault::NotLinked)),
                 Job::List(path) => Event::Listed { path, entries: Err(Fault::NotLinked) },
                 Job::SharedWithMe => Event::Shared(Err(Fault::NotLinked)),
                 Job::Read { entry, into, .. } => Event::Read { entry, into, bytes: Err(Fault::NotLinked) },
@@ -94,7 +94,7 @@ impl State {
                 let room = craft_cloud::Conversation { url: "https://cloud.example/call/room".to_owned(), name: "Talk".to_owned() };
                 vec![Event::Conversation(Ok(room))]
             }
-            Job::Account => vec![Event::Account(self.account())],
+            Job::Account | Job::SignIn => vec![Event::Account(self.account())],
             Job::LinkStart => {
                 vec![Event::Browser { url: "https://cloud.example/link/abc".to_owned(), handle: Some("abc".to_owned()) }]
             }

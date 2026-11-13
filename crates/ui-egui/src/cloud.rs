@@ -264,18 +264,6 @@ impl CloudApp for DesignApp {
         Some(self.tr("The layout is saved as a DesignCraft layout (.designcraft) in the folder above."))
     }
 
-    fn recents(&self) -> Vec<String> {
-        self.session.prefs.recent_files.clone()
-    }
-
-    fn open_recent(&mut self, path: &str) {
-        let _ = self.run("file.open", json!({"path": path}));
-    }
-
-    fn browse_local(&mut self) {
-        let _ = self.run("file.open", json!({}));
-    }
-
     fn style(&self, ui: &Ui) -> craft_ui::cloud::CloudStyle {
         let t = Tokens::get(ui.ctx());
         craft_ui::cloud::CloudStyle {
