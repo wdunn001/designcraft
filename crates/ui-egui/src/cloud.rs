@@ -391,3 +391,33 @@ fn place_row(ui: &mut Ui, icon: &str, name: &str, hint: &str, chosen: bool) -> e
     ui.painter().text(egui::pos2(x, rect.center().y + 8.0), egui::Align2::LEFT_CENTER, hint, egui::FontId::proportional(11.0), t.text_dim);
     response
 }
+
+/// Carry out a save the share dialog asked for, and report the outcome back.
+///
+/// Split into asking and answering because the save is asynchronous. The
+/// dialog waits, showing its own progress, until one of these arrives.
+pub(crate) fn share_save(app: &mut DesignApp) {
+    if let Some(request) = app.share.take_save_request() {
+        // One destination today. `request.destination` names which, and is
+        // carried through so a second provider needs no change here.
+        let _ = request.destination;
+        match save_as(app, "/", &request.name) {
+            Ok(_) => app.cloud.sharing_save = true,
+            Err(reason) => app.share.save_failed(reason),
+        }
+    }
+    // The worker reports by clearing `busy`. A new origin means it landed.
+    if app.cloud.sharing_save && app.cloud.busy.is_none() {
+        app.cloud.sharing_save = false;
+        match origin(app) {
+            Some(origin) => {
+                let (id, name) = (origin.entry.id.clone(), origin.entry.name.clone());
+                app.share.saved(id, name);
+            }
+            None => {
+                let reason = app.cloud.status.clone().unwrap_or_else(|| "the layout was not saved".to_owned());
+                app.share.save_failed(reason);
+            }
+        }
+    }
+}
